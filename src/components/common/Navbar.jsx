@@ -17,7 +17,6 @@ import { useSelector } from "react-redux";
 function Navbar() {
   const [isMobileMenuOpen, setisMobileMenuOpen] = useState(false);
   const favorites = useSelector((state) => state.favorites.items);
-  console.log(favorites);
 
   return (
     <div className="sticky top-0 z-4 w-full bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#EBE8DF]">

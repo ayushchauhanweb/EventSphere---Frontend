@@ -1,8 +1,36 @@
-import { setFormat } from "@/store/slices/filterslice";
-import { useDispatch } from "react-redux";
+import { setEntry, setFormat } from "@/store/slices/filterSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router";
 
 export default function EventFilterBar() {
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
+  const [seachParams, setSearchParams] = useSearchParams();
+
+  const filters = useSelector((state) => state.filters);
+
+  function updateParams(updates) {
+    const params = new URLSearchParams(seachParams);
+
+    Object.entries(updates).forEach(([key, val]) => {
+      if (val !== undefined && val !== null && val !== "") {
+        params.set(key, String(val));
+      } else {
+        params.delete(key);
+      }
+      setSearchParams(params);
+    });
+  }
+
+  function handleFormateChange(format) {
+    dispatch(setFormat(format));
+    updateParams({ format });
+  }
+  function handleEntry(entry) {
+    dispatch(setEntry(entry));
+    updateParams({ isPaid: entry });
+  }
+  const currentFilter = seachParams.get("format") || filters.format;
+
   return (
     <div className="space-y-4">
       {/* Top Search & Primary Filters Row */}
@@ -192,31 +220,50 @@ export default function EventFilterBar() {
             <button
               key={i}
               type="button"
-              onClick={()=>dispatch(setFormat(f))}
-              className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+              onClick={() => handleFormateChange(f)}
+              className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${
+                currentFilter === f
+                  ? "bg-stone-800 text-white border-stone-800"
+                  : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+              }`}
             >
-              {f === "" ? "All Format" : f}
+              {f ? f : "All Format"}
             </button>
           ))}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-stone-700">Admission:</span>
+          <span className="font-semibold text-stone-700">Entry:</span>
           <button
+            onClick={() => handleEntry("")}
             type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.isPaid === "" || null
+                ? "bg-stone-800 text-white border-stone-800"
+                : "bg-white border-[#DDD9CE] text-stone-600"
+            }`}
           >
             All
           </button>
           <button
+            onClick={() => handleEntry(false)}
             type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.isPaid === false
+                ? "bg-emerald-700 text-white border-emerald-700"
+                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            }`}
           >
             Free
           </button>
           <button
+            onClick={() => handleEntry(true)}
             type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.isPaid === true
+                ? "bg-stone-800 text-white border-stone-800"
+                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            }`}
           >
             Paid
           </button>

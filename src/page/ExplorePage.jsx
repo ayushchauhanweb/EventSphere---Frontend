@@ -2,9 +2,11 @@ import EventFilterBar from "@/components/common/EventFilterBar";
 import Skeleton from "@/components/common/Skeleton";
 import EventCard from "@/components/events/eventsCard";
 import api from "@/lib/axios";
-import { useEffect, useState } from "react";
+import { setEntry, setFormat } from "@/store/slices/filterSlice";
+import { useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router";
 
 export default function ExplorePage() {
   const [events, setEvents] = useState([]);
@@ -16,18 +18,40 @@ export default function ExplorePage() {
     hasMore: false,
   });
   const filters = useSelector((state) => state.filters);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const dispatch = useDispatch();
+  const activeRequestId = useRef(0);
 
   async function fetchEvents(page = 1, append = false) {
+    const thisRequestId = ++activeRequestId.current;
+
     if (page === 1) {
       setIsLoading(true);
     } else {
       setIsMoreLoading(true);
     }
 
+    const params = new URLSearchParams();
+    params.set("page", page);
+
+    if (filters.isPaid !== "") {
+      params.set("isPaid", String(filters.isPaid));
+    }
+
+    if (filters.format) {
+      params.set("format", filters.format);
+    }
+
+
+
     try {
       const { data: events, pagination } = await api.get(
-        `/api/events?page=${page}&format=${filters.format}`,
+        `/api/events?${params.toString()}`,
       );
+
+      if (thisRequestId !== activeRequestId.current) {
+        return;
+      }
 
       if (append) {
         setEvents((prev) => [...prev, ...events]);
@@ -42,8 +66,25 @@ export default function ExplorePage() {
   }
 
   useEffect(() => {
+    const urlFormat = searchParams.get("format");
+    const urlIsPaid = searchParams.get("isPaid");
+
+    if (urlFormat) {
+      dispatch(setFormat(urlFormat));
+    } else {
+      dispatch(setFormat(""));
+    }
+
+    if (urlIsPaid !== "" && urlIsPaid !== null) {
+      dispatch(setEntry(urlIsPaid === "true" ? true : false));
+    } else {
+      dispatch(setEntry(""));
+    }
+  }, [searchParams, dispatch]);
+
+  useEffect(() => {
     fetchEvents(1, false);
-  }, [filters.format]);
+  }, [filters.format, filters.isPaid]);
 
   const { ref: observerRef, inView } = useInView({
     threshold: 0.2,

@@ -92,7 +92,7 @@ export default function ExplorePage() {
 
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
             <span>📍</span>
-            <span>City: Bengaluru</span>
+            <span>City: {}</span>
             <button
               type="button"
               className="hover:text-rose-700 ml-0.5 cursor-pointer"

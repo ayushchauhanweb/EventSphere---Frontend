@@ -1,6 +1,7 @@
 import { useDebounce } from "@/hooks/useDebouncing";
 import { useEventFilters } from "@/hooks/useEventFilter";
 import api from "@/lib/axios";
+import { format, parseISO } from "date-fns";
 import {
   Calendar,
   ChevronDown,
@@ -36,7 +37,10 @@ export const EventFilterBar = memo(() => {
   const isDebouncing = searchVal.trim() !== filters.search.trim();
   const [isDatePickerIpen, setIsDatePickerOpen] = useState(false);
   const [calendarTab, setCalendarTab] = useState("dates");
-  const [range, setRange] = useState({ from: undefined, to: undefined });
+  const [range, setRange] = useState({
+    from: filters.startDate ? parseISO(filters.startDate) : undefined,
+    to: filters.endDate ? parseISO(filters.endDate) : undefined,
+  });
 
   function handleFormatChange(format) {
     updateParams({ format });
@@ -67,9 +71,56 @@ export const EventFilterBar = memo(() => {
     updateParams({ sort, order });
   }
 
-  function handleRangeSelect(range, triggerDate) {
-    console.log({ range, triggerDate });
-    setRange(range);
+  function clearDates(){
+    setRange({ from: undefined, to: undefined });
+      updateParams({ startDate: null, endDate: null });
+  }
+
+  function handleRangeSelect(_, triggerDate) {
+    if (!triggerDate) {
+      setRange({ from: undefined, to: undefined });
+      updateParams({ startDate: null, endDate: null });
+    }
+
+    let clickedTime = new Date(triggerDate).getTime();
+    let fromTime = range.from ? new Date(range.from).getTime() : undefined;
+    let toTime = range.to ? new Date(range.to).getTime() : undefined;
+    let hasRangeActive = Boolean(fromTime && toTime && fromTime !== toTime);
+    console.log(hasRangeActive);
+    let nextRange;
+
+    // if (clickedTime === fromTime || clickedTime === toTime) {
+    //   // double click
+    //   nextRange = { from: triggerDate, to: triggerDate };
+    // } else if (clickedTime < fromTime) {
+    //   // clicked on past date -> reset
+    //   nextRange = { from: triggerDate, to: triggerDate };
+    // } else if (hasRangeActive) {
+    //   // if range is selected
+    //   nextRange = { from: triggerDate, to: triggerDate };
+    // } else if (clickedTime > fromTime) {
+    //   // for select range
+    //   nextRange = { from: range.from, to: triggerDate };
+    // } else {
+    //   // initial/single click
+    //   nextRange = { from: triggerDate, to: triggerDate };
+    // }
+
+    if (!hasRangeActive && clickedTime > fromTime) {
+      // for select range
+      nextRange = { from: range.from, to: triggerDate };
+    } else {
+      // initial/single click
+      nextRange = { from: triggerDate, to: triggerDate };
+    }
+    setRange(nextRange);
+
+    updateParams({
+      startDate: format(nextRange.from, "yyyy-MM-dd"),
+      endDate: nextRange.to
+        ? format(nextRange.to, "yyyy-MM-dd")
+        : format(nextRange.from, "yyyy-MM-dd"),
+    });
   }
 
   async function fetchCategories() {
@@ -292,6 +343,7 @@ export const EventFilterBar = memo(() => {
                 <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
                   <button
                     type="button"
+                    onClick={clearDates}
                     className="text-xs text-stone-600 hover:text-stone-900 font-semibold cursor-pointer underline underline-offset-4"
                   >
                     Clear dates
@@ -328,7 +380,10 @@ export const EventFilterBar = memo(() => {
         {hasActiveFilter && (
           <button
             type="button"
-            onClick={resetFilter}
+            onClick={() => {
+              resetFilter;
+              setSearchVal("");
+            }}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />

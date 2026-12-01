@@ -1,9 +1,8 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router";
 
 export function useEventFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
-
   const isPaidParam = searchParams.get("isPaid");
   const filters = useMemo(() => {
     return {
@@ -47,51 +46,48 @@ export function useEventFilters() {
     if (filters.search) {
       params.set("search", String(filters.search));
     }
-
-    if (filters.city) {
+    if (filters.city !== "All") {
       params.set("city", String(filters.city));
     }
-
     if (filters.sort) {
       params.set("sort", String(filters.sort));
     }
-
     if (filters.order) {
       params.set("order", String(filters.order));
     }
-
     if (filters.startDate) {
-      params.set("startDate", String(filters.startDate));
+      params.set("startDate", filters.startDate);
     }
-
     if (filters.endDate) {
-      params.set("endDate", String(filters.endDate));
+      params.set("endDate", filters.endDate);
     }
     return params.toString();
   }
 
-  const hasActiveFilter = useMemo(() => {
+  const hasActiveFilters = useMemo(() => {
     return Boolean(
       filters.search ||
       filters.category ||
       filters.city !== "All" ||
       filters.isPaid !== "" ||
-      filters.sort !== "startDate" ||
       filters.order !== "asc" ||
-      filters.format,
+      filters.sort !== "startDate" ||
+      filters.format ||
+      filters.startDate ||
+      filters.endDate
     );
   }, [filters]);
 
-  function resetFilter() {
+  const resetFilters = useCallback(() => {
     setSearchParams(new URLSearchParams());
-  }
+  }, [setSearchParams]);
 
   return {
     apiQueryString,
     updateParams,
     searchParams,
     filters,
-    hasActiveFilter,
-    resetFilter,
+    hasActiveFilters,
+    resetFilters,
   };
 }

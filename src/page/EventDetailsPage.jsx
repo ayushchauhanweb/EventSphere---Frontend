@@ -99,7 +99,7 @@ export default function EventDetailsPage() {
             type="button"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DDD9CE] bg-white hover:bg-stone-50 text-xs font-medium text-stone-700 transition-all cursor-pointer"
           >
-            <span>🔗</span>
+            <span>🔗</span> 
             <span>Share</span>
           </button>
 

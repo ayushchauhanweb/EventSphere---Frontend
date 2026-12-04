@@ -19,13 +19,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import {
-  memo,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 
 const CITIES = [
@@ -44,7 +38,7 @@ const CITIES = [
 ];
 
 export const EventFilterBar = memo(() => {
-  const { updateParams, filters, hasActiveFilter, resetFilter } =
+  const { updateParams, filters, hasActiveFilters, resetFilters } =
     useEventFilters();
   const [categories, setCategories] = useState([]);
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
@@ -60,10 +54,15 @@ export const EventFilterBar = memo(() => {
   const datePickerRef = useRef(null);
 
   useEffect(() => {
-    if (filters.search !== searchVal && filters.search === "") {
-      setSearchVal("");
-    }
+    setSearchVal(filters.search);
   }, [filters.search]);
+
+  useEffect(() => {
+    setRange({
+      from: filters.startDate ? parseISO(filters.startDate) : undefined,
+      to: filters.endDate ? parseISO(filters.endDate) : undefined,
+    });
+  }, [filters.startDate, filters.endDate]);
 
   const isDebouncing = searchVal.trim() !== filters.search.trim();
 
@@ -179,44 +178,6 @@ export const EventFilterBar = memo(() => {
 
   function applyPreset(id) {
     const today = new Date();
-    // let nextRange;
-    // if (id === "today") {
-    //   nextRange = {
-    //     from: today,
-    //     to: today,
-    //   };
-    // }
-
-    // if (id === "weekend") {
-    //   const sat = isSaturday(today) ? today : nextSaturday(today);
-    //   nextRange = {
-    //     from: sat,
-    //     to: addDays(sat, 1),
-    //   };
-    // }
-
-    // if (id === "week") {
-    //   nextRange = {
-    //     from: today,
-    //     to: addDays(today, 7),
-    //   };
-    // }
-
-    // if (id === "month") {
-    //   nextRange = {
-    //     from: today,
-    //     to: endOfMonth(today),
-    //   };
-    // }
-
-    // if (id === "nextMonth") {
-    //   const next = addMonths(today, 1);
-    //   nextRange = {
-    //     from: startOfMonth(next),
-    //     to: endOfMonth(next),
-    //   };
-    // }
-
     const presets = {
       today: () => ({ from: today, to: today }),
       weekend: () => {
@@ -522,12 +483,12 @@ export const EventFilterBar = memo(() => {
         </div>
 
         {/* Reset Filters CTA */}
-        {hasActiveFilter && (
+        {hasActiveFilters && (
           <button
             type="button"
             onClick={(e) => {
-              resetFilter();
-              clearDate(e);
+              resetFilters();
+              // clearDate(e);
               setIsDatePickerOpen(false);
             }}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"

@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import {
   Bookmark,
   Calendar,
@@ -10,16 +9,25 @@ import {
   User,
   X,
 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useAsyncError, useNavigate } from "react-router";
 import { Button } from "../ui/button";
+import { useState } from "react";
 import { useSelector } from "react-redux";
 
 function Navbar() {
-  const [isMobileMenuOpen, setisMobileMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const favorites = useSelector((state) => state.favorites.items);
+  const [searchQuery , setSearchQuery] = useState("");
+  const navigate = useNavigate()
+
+  function handleFormSubmit(e){
+    e.preventDefault();
+    navigate(`/explore?search=${encodeURIComponent(searchQuery)}`);
+    setSearchQuery("")
+  }
 
   return (
-    <div className="sticky top-0 z-4 w-full bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#EBE8DF]">
+    <div className="sticky top-0 z-40 w-full bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#EBE8DF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-18">
         <div className="flex gap-4">
           <Link to="/" className="flex items-center gap-2.5 group">
@@ -35,6 +43,7 @@ function Navbar() {
               </span>
             </div>
           </Link>
+
           <div className="hidden md:flex items-center gap-1">
             <Link
               to="/explore"
@@ -43,6 +52,7 @@ function Navbar() {
               <Compass className="w-4 h-4" />
               <span>Explore</span>
             </Link>
+
             <Link
               to="/schedule"
               className="px-3.5 py-2 text-sm font-medium rounded-xl transition-colors inline-flex items-center gap-2 text-stone-600 hover:text-stone-900 hover:bg-black/3"
@@ -71,32 +81,30 @@ function Navbar() {
               <User className="w-4 h-4" />
               <span>Profile</span>
             </Link>
-            <Link
-              to="/favorites"
-              className="px-3.5 py-2 text-sm font-medium rounded-xl transition-colors inline-flex items-center gap-2 text-stone-600 hover:text-stone-900 hover:bg-black/3"
-            >
-              <Bookmark className="w-4 h-4" />
-              <span>Saved</span>
-            </Link>
-
-            <Link
-              to="/profile"
-              className="px-3.5 py-2 text-sm font-medium rounded-xl transition-colors inline-flex items-center gap-2 text-stone-600 hover:text-stone-900 hover:bg-black/3"
-            >
-              <User className="w-4 h-4" />
-              <span>Profile</span>
-            </Link>
           </div>
         </div>
 
         <div className="hidden lg:flex items-center gap-3 flex-1 max-w-sm mx-6 relative">
-          <form action="" className="w-full relative">
+          <form action="" className="w-full relative" onSubmit={handleFormSubmit}>
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search categories, events, venues..."
               className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-white border border-[#DDD9CE] focus:border-[#E65100] focus:ring-2 focus:ring-[#E65100]/20 text-[#222] placeholder-stone-400 outline-none transition-all shadow-xs"
             />
+
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="text-stone-400 absolute right-1 top-1.5 hover:text-stone-700 transition-colors p-0.5 rounded cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </form>
         </div>
 
@@ -127,7 +135,7 @@ function Navbar() {
             </button>
           </Link>
           <button
-            onClick={() => setisMobileMenuOpen((prev) => !prev)}
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             className="p-2 rounded-xl text-stone-700 hover:bg-black/5"
           >
             {isMobileMenuOpen ? (
